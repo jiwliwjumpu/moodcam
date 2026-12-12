@@ -1997,6 +1997,14 @@
                 toast.classList.add('hidden');
             }, 3200);
         }
+       (async () => {
+    const savedConfigStr = localStorage.getItem(LS_KEYS.FB_CONFIG);
+    const activeConfig = savedConfigStr ? JSON.parse(savedConfigStr) : DEFAULT_FIREBASE_CONFIG;
+
+    if (activeConfig && activeConfig.apiKey && activeConfig.projectId) {
+        await connectFirebase(activeConfig, false);
+    }
+})();
     </script>
 </body>
 </html>
