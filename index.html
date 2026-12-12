@@ -902,18 +902,16 @@
             loadLocalData();
             populateFirebaseConfigInputs();
 
-            // Check if Firebase Config exists in LocalStorage
-            const savedFbConfig = localStorage.getItem(LS_KEYS.FB_CONFIG);
-            if (savedFbConfig) {
+                // Check if Firebase Config exists in LocalStorage, fallback to DEFAULT_FIREBASE_CONFIG
+                const savedFbConfig = localStorage.getItem(LS_KEYS.FB_CONFIG);
                 try {
-                    const parsed = JSON.parse(savedFbConfig);
-                    if (parsed && parsed.apiKey && parsed.projectId) {
-                        await connectFirebase(parsed, false);
+                   const parsed = savedFbConfig ? JSON.parse(savedFbConfig) : DEFAULT_FIREBASE_CONFIG;
+                   if (parsed && parsed.apiKey && parsed.projectId) {
+                      await connectFirebase(parsed, false);
                     }
-                } catch (e) {
-                    console.error('Invalid saved Firebase config', e);
-                }
-            }
+             } catch (e) {
+                    console.error('Invalid Firebase config', e);
+             }
 
             renderAll();
             lucide.createIcons();
@@ -1997,14 +1995,6 @@
                 toast.classList.add('hidden');
             }, 3200);
         }
-       (async () => {
-    const savedConfigStr = localStorage.getItem(LS_KEYS.FB_CONFIG);
-    const activeConfig = savedConfigStr ? JSON.parse(savedConfigStr) : DEFAULT_FIREBASE_CONFIG;
-
-    if (activeConfig && activeConfig.apiKey && activeConfig.projectId) {
-        await connectFirebase(activeConfig, false);
-    }
-})();
     </script>
 </body>
 </html>
