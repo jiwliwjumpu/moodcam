@@ -1029,18 +1029,25 @@
                 showInfoModal('เชื่อมต่อ Firebase ไม่สำเร็จ', 'กรุณาตรวจสอบค่า Config และกฎ Security Rules ของ Firestore:\n' + error.message, true);
             }
         }
-
+              const DEFAULT_FIREBASE_CONFIG = {
+                    apiKey: "AIzaSyAzIVFpTUpTAbvPEiuIKF1AoIQ6zQzeKCI",
+                    authDomain: "moodcam-7d1d2.firebaseapp.com",
+                    projectId: "moodcam-7d1d2",
+                    storageBucket: "moodcam-7d1d2.firebasestorage.app",
+                    messagingSenderId: "390437296219",
+                    appId: "1:390437296219:web:6979abca1be61a4124077e",
+                    measurementId: "G-3K0YFKK3ZB"
+        };
         window.saveFirebaseConfig = async function(e) {
             e.preventDefault();
-            const DEFAULT_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAzIVFpTUpTAbvPEiuIKF1AoIQ6zQzeKCI",
-  authDomain: "moodcam-7d1d2.firebaseapp.com",
-  projectId: "moodcam-7d1d2",
-  storageBucket: "moodcam-7d1d2.firebasestorage.app",
-  messagingSenderId: "390437296219",
-  appId: "1:390437296219:web:6979abca1be61a4124077e",
-  measurementId: "G-3K0YFKK3ZB"
-};
+                    const config = {
+            apiKey: document.getElementById('fbApiKey')?.value.trim() || '',
+            authDomain: document.getElementById('fbAuthDomain')?.value.trim() || '',
+            projectId: document.getElementById('fbProjectId')?.value.trim() || '',
+            storageBucket: document.getElementById('fbStorageBucket')?.value.trim() || '',
+            messagingSenderId: document.getElementById('fbMessagingSenderId')?.value.trim() || '',
+            appId: document.getElementById('fbAppId')?.value.trim() || ''
+        };
             if (!config.apiKey || !config.projectId || !config.appId) {
                 showToast('กรุณากรอก apiKey, projectId และ appId ให้ครบถ้วน');
                 return;
