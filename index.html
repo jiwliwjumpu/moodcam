@@ -1032,8 +1032,8 @@
 
         window.saveFirebaseConfig = async function(e) {
             e.preventDefault();
-            const firebaseConfig = {
-  apiKey: "AIzaSyAzIVFpTUpTAbvPEiUiKF1AoIQ6zQzeKCI",
+            const DEFAULT_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAzIVFpTUpTAbvPEiuIKF1AoIQ6zQzeKCI",
   authDomain: "moodcam-7d1d2.firebaseapp.com",
   projectId: "moodcam-7d1d2",
   storageBucket: "moodcam-7d1d2.firebasestorage.app",
@@ -1041,6 +1041,7 @@
   appId: "1:390437296219:web:6979abca1be61a4124077e",
   measurementId: "G-3K0YFKK3ZB"
 };
+```[span_0](start_span)[span_0](end_span)
 
             if (!config.apiKey || !config.projectId || !config.appId) {
                 showToast('กรุณากรอก apiKey, projectId และ appId ให้ครบถ้วน');
