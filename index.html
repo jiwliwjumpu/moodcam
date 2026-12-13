@@ -937,6 +937,7 @@
             renderAll();
             lucide.createIcons();
 
+            const DEFAULT_FIREBASE_CONFIG = firebaseConfig; 
             let activeConfig = DEFAULT_FIREBASE_CONFIG;
             try {
                 const savedConfigStr = localStorage.getItem(LS_KEYS.FB_CONFIG);
