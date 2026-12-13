@@ -689,7 +689,7 @@
         </div>
     </div>
 
-    <!-- ==================== FIREBASE SDK & APPLICATION LOGIC ==================== -->
+        <!-- ==================== FIREBASE SDK & APPLICATION LOGIC ==================== -->
     <script type="module">
         import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -716,7 +716,8 @@
             measurementId: "G-3K0YFKK3ZB"
         };
 
-        // เส้นทางข้อมูลหลักใน Firestore ตามโครงสร้างเดิม
+        // เส้นทางข้อมูลหลักใน Firestore (collection = เลขคี่ 3 segment, doc = เลขคู่ 4 segment)
+        const STORE_ROOT_PATH = ["artifacts", "moodcam_snt_store"];
         const STORE_BASE_PATH = ["artifacts", "moodcam_snt_store", "public"];
 
         // คีย์สำหรับแคชในเครื่อง (LocalStorage)
@@ -726,6 +727,18 @@
             BOOKINGS: "moodcam_bookings_cache_v3",
             SETTINGS: "moodcam_settings_cache_v3"
         };
+
+        function getCamerasColRef(db) {
+            return collection(db, ...STORE_ROOT_PATH, "cameras");
+        }
+
+        function getBookingsColRef(db) {
+            return collection(db, ...STORE_ROOT_PATH, "bookings");
+        }
+
+        function getSettingsDocRef(db) {
+            return doc(db, ...STORE_ROOT_PATH, "settings", "store_config");
+        }
 
         // ฟังก์ชันสร้างภาพประกอบ Data URI SVG สำหรับกล้องแต่ละรุ่นจากโพสต์ของ @moodcam.snt
         function createCameraArtworkUri({ title, subtitle, priceBadge, accentColor, bodyColor, lensRingColor, hasFlash }) {
@@ -951,7 +964,9 @@
 
                 const existingApps = getApps();
                 for (const existingApp of existingApps) {
-                    await deleteApp(existingApp);
+                    try {
+                        await deleteApp(existingApp);
+                    } catch (_) {}
                 }
 
                 const app = initializeApp(config);
@@ -965,7 +980,7 @@
                 updateConnectionBadge(true);
 
                 // 1) Real-time รายการกล้อง
-                const camerasCol = collection(db, ...STORE_BASE_PATH, "cameras");
+                const camerasCol = getCamerasColRef(db);
                 const unsubCams = onSnapshot(camerasCol, (snapshot) => {
                     if (!snapshot.empty) {
                         const cloudCams = snapshot.docs.map(d => {
@@ -993,7 +1008,7 @@
                 });
 
                 // 2) Real-time คิวจอง
-                const bookingsCol = collection(db, ...STORE_BASE_PATH, "bookings");
+                const bookingsCol = getBookingsColRef(db);
                 const unsubBookings = onSnapshot(bookingsCol, (snapshot) => {
                     state.bookings = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     localStorage.setItem(LS_KEYS.BOOKINGS, JSON.stringify(state.bookings));
@@ -1004,7 +1019,7 @@
                 });
 
                 // 3) Real-time ตั้งค่าร้าน
-                const settingsDoc = doc(db, ...STORE_BASE_PATH, "settings", "store_config");
+                const settingsDoc = getSettingsDocRef(db);
                 const unsubSettings = onSnapshot(settingsDoc, (docSnap) => {
                     if (docSnap.exists()) {
                         state.settings = { ...DEFAULT_SETTINGS, ...docSnap.data() };
@@ -1026,7 +1041,7 @@
                 state.db = null;
                 updateConnectionBadge(false);
                 if (showSuccessToast) {
-                    showToast("เชื่อมต่อ Firebase ไม่สำเร็จ สลับเป็น Demo Mode");
+                    showToast(`เชื่อมไม่สำเร็จ (${error?.code || error?.message || "check console"}) สลับเป็น Demo Mode`);
                 }
             }
         }
@@ -1399,7 +1414,7 @@
 
             try {
                 if (state.isLiveSync && state.db) {
-                    const bookingsCol = collection(state.db, ...STORE_BASE_PATH, "bookings");
+                    const bookingsCol = getBookingsColRef(state.db);
                     await addDoc(bookingsCol, {
                         ...newBooking,
                         serverTimestamp: serverTimestamp()
@@ -1542,7 +1557,7 @@
         window.updateBookingStatus = async function(bookingId, newStatus) {
             try {
                 if (state.isLiveSync && state.db) {
-                    const ref = doc(state.db, ...STORE_BASE_PATH, "bookings", bookingId);
+                    const ref = doc(state.db, ...STORE_ROOT_PATH, "bookings", bookingId);
                     await updateDoc(ref, { status: newStatus });
                 } else {
                     const target = state.bookings.find(b => b.id === bookingId);
@@ -1561,7 +1576,7 @@
         window.deleteBookingItem = async function(bookingId) {
             try {
                 if (state.isLiveSync && state.db) {
-                    const ref = doc(state.db, ...STORE_BASE_PATH, "bookings", bookingId);
+                    const ref = doc(state.db, ...STORE_ROOT_PATH, "bookings", bookingId);
                     await deleteDoc(ref);
                 } else {
                     state.bookings = state.bookings.filter(b => b.id !== bookingId);
@@ -1659,7 +1674,7 @@
 
             try {
                 if (state.isLiveSync && state.db) {
-                    const ref = doc(state.db, ...STORE_BASE_PATH, "cameras", camId);
+                    const ref = doc(state.db, ...STORE_ROOT_PATH, "cameras", camId);
                     await setDoc(ref, camData, { merge: true });
                 } else {
                     const idx = state.cameras.findIndex(c => c.id === camId);
@@ -1686,7 +1701,7 @@
             }
             try {
                 if (state.isLiveSync && state.db) {
-                    const ref = doc(state.db, ...STORE_BASE_PATH, "cameras", camId);
+                    const ref = doc(state.db, ...STORE_ROOT_PATH, "cameras", camId);
                     await deleteDoc(ref);
                 } else {
                     state.cameras = state.cameras.filter(c => c.id !== camId);
@@ -1708,7 +1723,7 @@
             try {
                 for (const cam of DEFAULT_CAMERAS) {
                     const { id, ...data } = cam;
-                    const ref = doc(state.db, ...STORE_BASE_PATH, "cameras", id);
+                    const ref = doc(state.db, ...STORE_ROOT_PATH, "cameras", id);
                     await setDoc(ref, data, { merge: true });
                 }
                 showToast("อัปโหลดข้อมูลกล้องมาตรฐาน 5 รุ่นพร้อมภาพขึ้น Firestore เรียบร้อย!");
@@ -1732,7 +1747,7 @@
                 state.settings = newSettings;
                 localStorage.setItem(LS_KEYS.SETTINGS, JSON.stringify(newSettings));
                 if (state.isLiveSync && state.db) {
-                    const ref = doc(state.db, ...STORE_BASE_PATH, "settings", "store_config");
+                    const ref = getSettingsDocRef(state.db);
                     await setDoc(ref, newSettings, { merge: true });
                 }
                 applyStoreSettingsToUI();
